@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setter Tracker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <div>
+        <h1>Setter Tracker</h1>
+        <p class="sub">Monitoraggio impegno &amp; risultati del team di setting</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="overview">Dashboard</button>
+      <button class="tab" data-tab="report">Report setter</button>
+      <button class="tab" data-tab="data">Inserimento dati</button>
+      <button class="tab" data-tab="manage">Setter</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===================== DASHBOARD ===================== -->
+    <section id="tab-overview" class="panel">
+      <div class="panel-head">
+        <h2>Dashboard del team</h2>
+        <div class="range">
+          <label>Dal <input type="date" id="ov-from" /></label>
+          <label>Al <input type="date" id="ov-to" /></label>
+          <button class="btn ghost" id="ov-refresh">Aggiorna</button>
+        </div>
+      </div>
+      <p class="hint">Classifica dei setter attivi nel periodo selezionato. <b>Impegno</b> = volume di attività e ore; <b>Risultati</b> = qualità della conversione lungo il funnel.</p>
+      <div id="overview-cards" class="grid-cards"></div>
+      <div class="ranking-wrap">
+        <table class="data-table" id="overview-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Setter</th><th>Impegno</th><th>Risultati</th>
+              <th>Attività</th><th>Ore</th><th>App. fissati</th>
+              <th>Show%</th><th>Vendite</th><th>Fatturato</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== REPORT ===================== -->
+    <section id="tab-report" class="panel hidden">
+      <div class="panel-head">
+        <h2>Report del singolo setter</h2>
+        <div class="range">
+          <label>Setter
+            <select id="rep-setter"></select>
+          </label>
+          <label>Dal <input type="date" id="rep-from" /></label>
+          <label>Al <input type="date" id="rep-to" /></label>
+          <button class="btn" id="rep-load">Genera report</button>
+        </div>
+      </div>
+      <div id="report-body">
+        <p class="empty">Seleziona un setter e genera il report.</p>
+      </div>
+    </section>
+
+    <!-- ===================== INSERIMENTO DATI ===================== -->
+    <section id="tab-data" class="panel hidden">
+      <div class="two-col">
+        <div class="card">
+          <h2>Inserimento manuale</h2>
+          <p class="hint">Inserisci o aggiorna i numeri di una giornata. Se esiste già una rilevazione per quella data, viene sovrascritta.</p>
+          <form id="entry-form" class="form-grid">
+            <label class="full">Setter
+              <select id="en-setter" required></select>
+            </label>
+            <label>Data <input type="date" id="en-date" required /></label>
+            <label>Ore lavorate <input type="number" step="0.5" min="0" id="en-hours" placeholder="0" /></label>
+            <div class="group-title">Impegno</div>
+            <label>Contatti / DM / chiamate <input type="number" min="0" id="en-contacts" placeholder="0" /></label>
+            <label>Conversazioni avviate <input type="number" min="0" id="en-conversations" placeholder="0" /></label>
+            <label>Follow-up <input type="number" min="0" id="en-followups" placeholder="0" /></label>
+            <div class="group-title">Risultati</div>
+            <label>Appuntamenti fissati <input type="number" min="0" id="en-appointments_set" placeholder="0" /></label>
+            <label>Show (presentati) <input type="number" min="0" id="en-appointments_shown" placeholder="0" /></label>
+            <label>Vendite chiuse <input type="number" min="0" id="en-sales" placeholder="0" /></label>
+            <label>Fatturato € <input type="number" min="0" step="0.01" id="en-revenue" placeholder="0" /></label>
+            <label class="full">Note <input type="text" id="en-notes" placeholder="facoltativo" /></label>
+            <div class="full actions">
+              <button type="submit" class="btn">Salva rilevazione</button>
+              <span id="entry-msg" class="msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Import da CSV / Excel</h2>
+          <p class="hint">Esporta da Excel/CRM in CSV e incollalo qui (o carica il file). Riconosce intestazioni in italiano e inglese. Colonne supportate: <code>data, ore, contatti, conversazioni, followup, appuntamenti, show, vendite, fatturato, note</code>.</p>
+          <label class="full">Setter di destinazione
+            <select id="imp-setter"></select>
+          </label>
+          <input type="file" id="imp-file" accept=".csv,text/csv" />
+          <textarea id="imp-text" rows="8" placeholder="data,contatti,conversazioni,appuntamenti,show,vendite,fatturato&#10;2026-06-01,60,18,5,4,2,2400"></textarea>
+          <div class="actions">
+            <button class="btn" id="imp-run">Importa</button>
+            <button class="btn ghost" id="exp-run">Esporta CSV</button>
+            <span id="import-msg" class="msg"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-head">
+          <h3>Ultime rilevazioni</h3>
+          <select id="recent-setter"></select>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="recent-table">
+            <thead>
+              <tr>
+                <th>Data</th><th>Ore</th><th>Contatti</th><th>Conv.</th><th>Follow-up</th>
+                <th>Fissati</th><th>Show</th><th>Vendite</th><th>Fatturato</th><th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SETTER ===================== -->
+    <section id="tab-manage" class="panel hidden">
+      <div class="card narrow">
+        <h2>Gestione setter</h2>
+        <form id="setter-form" class="inline-form">
+          <input type="text" id="new-setter" placeholder="Nome del setter" required />
+          <button class="btn" type="submit">Aggiungi</button>
+        </form>
+        <ul id="setter-list" class="setter-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
